@@ -1,0 +1,8 @@
+{
+  "index": "强化学习核心概念",
+  "policy-gradient": "1. 策略梯度定理与 REINFORCE",
+  "PPO-Clip-Surrogate-obj-GAE": "2. PPO 两大支柱：Clip 目标与 GAE",
+  "gae-lambda": "3. 深入 GAE：λ-return 与偏差-方差权衡",
+  "value-function-critic": "4. 价值函数与 Critic 训练",
+  "ppo-vs-grpo": "PPO vs GRPO：信用分配的颗粒度之争"
+}
