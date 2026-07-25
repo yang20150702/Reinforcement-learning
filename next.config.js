@@ -8,7 +8,7 @@ try {
     images: {
       unoptimized: true, // mandatory, otherwise won't export
     },
-    basePath: "/rl",
+    basePath: "/Reinforcement-learning",
     turbopack: {},
     allowedDevOrigins: ['172.19.162.112'],
     //Optional: Change the output directory `out` -> `dist`
