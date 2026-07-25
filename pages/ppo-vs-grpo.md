@@ -65,7 +65,7 @@ GRPO 同样是 On-policy：虽然它去掉了 Critic，但用来计算组内基�
 
 GLM-5 的 IcePop 机制明确区分了用于梯度更新的训练策略 $\pi^{\text{train}}$ 和用于轨迹采样的推理策略 $\pi^{\text{infer}}$。在损失函数中去除了 KL 正则项，改用一种双边重要性采样（Direct Double-sided Importance Sampling）与 Token 级别裁剪掩码：
 
-$$L(\theta) = \mathbb{E}_t \left[ f(r_t(\theta), \epsilon_l, \epsilon_h) \, \hat{A}_t \, \log \pi_\theta(a_t \mid s_t) \right]$$
+$$L(\theta) = \mathbb{E}_{t} \left[ f(r_t(\theta), \epsilon_l, \epsilon_h) \, \hat{A}_t \, \log \pi_\theta(a_t \mid s_t) \right]$$
 
 $$f(x; \epsilon_{\ell}, \epsilon_{h}) = \begin{cases} x, & 1-\epsilon_{\ell} < x < 1+\epsilon_{h} \\ 0, & \text{otherwise} \end{cases}$$
 
