@@ -21,9 +21,9 @@
 
 在 PPO 中，优势函数（Advantage）通过广义优势估计（GAE）计算。GAE 先把相邻时间的 TD 误差加权累加起来：
 
-\[\delta_t = r_{t+1} + \gamma V(s_{t+1}) - V(s_t)\]
+$$\delta_t = r_{t+1} + \gamma V(s_{t+1}) - V(s_t)$$
 
-\[\hat{A}_t^{GAE} = \delta_t + (\gamma\lambda)\delta_{t+1} + (\gamma\lambda)^2\delta_{t+2} + \cdots\]
+$$\hat{A}_t^{GAE} = \delta_t + (\gamma\lambda)\delta_{t+1} + (\gamma\lambda)^2\delta_{t+2} + \cdots$$
 
 Critic 的作用：它像一个随时紧跟的严厉导师，对每一个生成的 Token 进行动态对齐。通过减去 Critic 提供的 Baseline 预测值，PPO 能够大幅平抑由于 Rollout 随机性带来的高方差，将训练演进变为一条极其平滑、单调收敛的回归路径 [4]。核心痛点在于：Critic 网络不仅带来巨大的额外计算量，更吞噬了与 Actor 几乎对等的显存开销——在超大参数模型训练中，显存常常是首要瓶颈。
 
@@ -35,7 +35,7 @@ Critic 的作用：它像一个随时紧跟的严厉导师，对每一个生成�
 - 奖励模型（RM）或基于规则的校验器（Verifier）对这 $G$ 个完整回答分别打出一个全轨迹级别（Trajectory-level）的整体绝对奖励值 $r_1, r_2, \dots, r_G$。
 - 优势值直接通过组内绝对打分的均值（$\mu$）和标准差（$\sigma$）归一化得出：
 
-\[\hat{A}_{i} = \frac{r_i - \mu}{\sigma}\]
+$$\hat{A}_{i} = \frac{r_i - \mu}{\sigma}$$
 
 GRPO 的致命伤在于信用分配颗粒度太粗。当任务边界变长（如 Agent 在多轮交互中生成数万 Token），GRPO 的弊端彻底暴露。由于缺乏 Critic，一个长达 1M 的复杂 Agent 链条最终只能从 RM 那里拿到 1 个 bit 的二元结果（Pass/Fail）。GRPO 只能选择将这个宏观优势值统一赋给轨迹里的每一个 Token。这种"满盘皆输"或"全盘皆赢"的粗颗粒度反馈，极其容易导致模型在长文本或长程推理中迷失，引发奖励欺骗（Reward Hacking）与模式崩塌（Mode Collapse）[4, 5, 6]。
 
@@ -65,9 +65,9 @@ GRPO 同样是 On-policy：虽然它去掉了 Critic，但用来计算组内基�
 
 GLM-5 的 IcePop 机制明确区分了用于梯度更新的训练策略 $\pi^{\text{train}}$ 和用于轨迹采样的推理策略 $\pi^{\text{infer}}$。在损失函数中去除了 KL 正则项，改用一种双边重要性采样（Direct Double-sided Importance Sampling）与 Token 级别裁剪掩码：
 
-\[L(\theta) = \mathbb{E}_{t} \left[ f(r_t(\theta), \epsilon_l, \epsilon_h) \, \hat{A}_t \, \log \pi_\theta(a_t \mid s_t) \right]\]
+$$L(\theta) = \mathbb{E}_{t} \left[ f(r_t(\theta), \epsilon_l, \epsilon_h) \, \hat{A}_t \, \log \pi_\theta(a_t \mid s_t) \right]$$
 
-\[f(x; \epsilon_{\ell}, \epsilon_{h}) = \begin{cases} x, & 1-\epsilon_{\ell} < x < 1+\epsilon_{h} \\ 0, & \text{otherwise} \end{cases}\]
+$$f(x; \epsilon_{\ell}, \epsilon_{h}) = \begin{cases} x, & 1-\epsilon_{\ell} < x < 1+\epsilon_{h} \\ 0, & \text{otherwise} \end{cases}$$
 
 其中重要性采样比率为 $r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\text{rollout}}(a_t \mid s_t)}$。当策略发散使得该比值超出信任边界 $[1-\epsilon_\ell, 1+\epsilon_h]$ 时，校准函数 $f(x)$ 直接将其梯度归零实施全掩码拦截，完美修正了异步探索带来的长尾退化和噪声 [1, 8]。
 
