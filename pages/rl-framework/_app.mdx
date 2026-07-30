@@ -1,0 +1,16 @@
+export default function App({ Component, pageProps }) {
+  return (
+    <>
+      <style>{`
+        /* 修复 KaTeX 块级公式居中 —— Nextra v2 将 $$ 公式渲染在 <p> 内但未添加 katex-display 类 */
+        /* 块级公式所在的 <p> 只有一个 katex 子元素，而行内公式的 <p> 还包含其他文本 */
+        p > span.katex:only-child {
+          display: block !important;
+          text-align: center !important;
+          margin: 1em 0 !important;
+        }
+      `}</style>
+      <Component {...pageProps} />
+    </>
+  )
+}

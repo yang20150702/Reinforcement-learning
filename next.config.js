@@ -4,7 +4,6 @@
 try {
   const nextConfig = {
     reactStrictMode: true,
-    output:'export', // from NextJs v13.3.0 next export is depricated
     images: {
       unoptimized: true, // mandatory, otherwise won't export
     },
